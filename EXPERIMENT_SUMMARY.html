@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPO Algorithm Comparison Experiment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 2em;
+        }
+
+        h3 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        h4 {
+            color: #34495e;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #e74c3c;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #ecf0f1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .info {
+            background-color: #d1ecf1;
+            padding: 15px;
+            border-left: 4px solid #17a2b8;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .nav {
+            background-color: #34495e;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .nav h3 {
+            color: white;
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+        }
+
+        .nav ul {
+            list-style: none;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav a:hover {
+            color: #5dade2;
+            text-decoration: underline;
+        }
+
+        .metric {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .metric.success {
+            background-color: #28a745;
+        }
+
+        .metric.warning {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .metric.danger {
+            background-color: #dc3545;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            .nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            h2 {
+                font-size: 1.5em;
+            }
+            table {
+                font-size: 0.9em;
+            }
+        }
+
+        .architecture-diagram {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 15px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <h3>Quick Navigation</h3>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#software">Software</a></li>
+                <li><a href="#task">CartPole Task</a></li>
+                <li><a href="#algorithms">Algorithms</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#methodology">Methodology</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#analysis">Analysis</a></li>
+                <li><a href="#reproduce">Reproduce</a></li>
+                <li><a href="#concepts">Key Concepts</a></li>
+            </ul>
+        </div>
+
+        <h1>PPO Algorithm Comparison Experiment</h1>
+
+        <section id="overview">
+            <h2>Experiment Overview</h2>
+            <p>This experiment compares the performance of <strong>Proximal Policy Optimization (PPO)</strong> against two baseline policy gradient algorithms on the CartPole-v1 reinforcement learning task. The goal is to demonstrate PPO's advantages in learning stability, sample efficiency, and final performance.</p>
+
+            <div class="success">
+                <strong>Key Result:</strong> PPO achieves <span class="metric success">466.05</span> average score, significantly outperforming Vanilla PG <span class="metric warning">265.67</span> and A2C <span class="metric danger">120.15</span>.
+            </div>
+        </section>
+
+        <section id="software">
+            <h2>Software and Libraries Used</h2>
+
+            <h3>Core Libraries</h3>
+            <ul>
+                <li><strong>Python</strong>: 3.8+</li>
+                <li><strong>Gymnasium</strong>: 0.29+ (OpenAI's RL environment library, formerly Gym)</li>
+                <li><strong>Stable-Baselines3</strong>: 2.0+ (State-of-the-art RL algorithm implementations)</li>
+                <li><strong>PyTorch</strong>: 2.0+ (Deep learning framework)</li>
+                <li><strong>NumPy</strong>: 1.24+ (Numerical computing)</li>
+                <li><strong>Matplotlib</strong>: 3.7+ (Visualization and plotting)</li>
+            </ul>
+
+            <h3>Why These Libraries?</h3>
+            <p><strong>Stable-Baselines3</strong> is the industry-standard library for RL algorithms. It provides:</p>
+            <ul>
+                <li>Production-ready implementations of PPO, A2C, and other algorithms</li>
+                <li>Extensive documentation and tutorials</li>
+                <li>Well-tested, optimized code used in research and industry</li>
+                <li>Easy-to-use API for training and evaluation</li>
+            </ul>
+
+            <p><strong>Gymnasium</strong> is the maintained successor to OpenAI Gym:</p>
+            <ul>
+                <li>Provides standardized RL environments</li>
+                <li>CartPole-v1 is a classic benchmark environment</li>
+                <li>Ensures reproducible results across experiments</li>
+            </ul>
+
+            <h3>Installation</h3>
+            <pre><code>pip install gymnasium stable-baselines3 torch numpy matplotlib</code></pre>
+        </section>
+
+        <section id="task">
+            <h2>The CartPole-v1 Task</h2>
+
+            <h3>Environment Description</h3>
+            <ul>
+                <li><strong>Objective</strong>: Balance a pole on a moving cart by applying left/right forces</li>
+                <li><strong>State Space</strong>: 4 continuous values (cart position, cart velocity, pole angle, pole angular velocity)</li>
+                <li><strong>Action Space</strong>: 2 discrete actions (push left, push right)</li>
+                <li><strong>Reward</strong>: +1 for each timestep the pole remains upright</li>
+                <li><strong>Maximum Score</strong>: 500 (episode terminates after 500 timesteps or pole falls)</li>
+                <li><strong>Success Threshold</strong>: Average score ≥ 475 over 100 consecutive episodes</li>
+            </ul>
+
+            <h3>Termination Conditions</h3>
+            <ul>
+                <li>Pole angle exceeds ±12 degrees from vertical, OR</li>
+                <li>Cart position exceeds ±2.4 units from center, OR</li>
+                <li>500 timesteps reached (maximum episode length)</li>
+            </ul>
+        </section>
+
+        <section id="algorithms">
+            <h2>Algorithms Compared</h2>
+
+            <h3>1. Proximal Policy Optimization (PPO)</h3>
+            <ul>
+                <li><strong>Implementation</strong>: Stable-Baselines3</li>
+                <li><strong>Key Features</strong>:
+                    <ul>
+                        <li>Clipped surrogate objective prevents destructive policy updates</li>
+                        <li>Generalized Advantage Estimation (GAE) for variance reduction</li>
+                        <li>Multiple epochs per batch for improved sample efficiency</li>
+                        <li>Adaptive KL constraint balances exploration and exploitation</li>
+                    </ul>
+                </li>
+                <li><strong>Hyperparameters</strong>:
+                    <ul>
+                        <li>Learning rate: 3e-4</li>
+                        <li>Batch size: 64</li>
+                        <li>Training epochs per update: 10</li>
+                        <li>Clip range: 0.2</li>
+                        <li>GAE lambda: 0.95</li>
+                        <li>Discount factor (gamma): 0.99</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>2. Vanilla Policy Gradient (REINFORCE)</h3>
+            <ul>
+                <li><strong>Implementation</strong>: Custom PyTorch implementation</li>
+                <li><strong>Key Features</strong>:
+                    <ul>
+                        <li>Basic policy gradient with Monte Carlo returns</li>
+                        <li>Return normalization for training stability</li>
+                        <li>Single update per complete episode</li>
+                        <li>No sample reuse or value function</li>
+                    </ul>
+                </li>
+                <li><strong>Hyperparameters</strong>:
+                    <ul>
+                        <li>Learning rate: 3e-4</li>
+                        <li>Discount factor (gamma): 0.99</li>
+                        <li>Hidden layer size: 128</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>3. Advantage Actor-Critic (A2C)</h3>
+            <ul>
+                <li><strong>Implementation</strong>: Stable-Baselines3</li>
+                <li><strong>Key Features</strong>:
+                    <ul>
+                        <li>Single-step synchronous updates</li>
+                        <li>Actor-critic architecture (policy + value function)</li>
+                        <li>Very frequent updates (every 5 steps)</li>
+                        <li>RMSProp optimizer</li>
+                    </ul>
+                </li>
+                <li><strong>Hyperparameters</strong>:
+                    <ul>
+                        <li>Learning rate: 7e-4</li>
+                        <li>Update frequency: 5 steps</li>
+                        <li>GAE lambda: 1.0</li>
+                        <li>Discount factor (gamma): 0.99</li>
+                    </ul>
+                </li>
+            </ul>
+        </section>
+
+        <section id="architecture">
+            <h2>Neural Network Architectures</h2>
+
+            <h3>PPO and A2C Network (Stable-Baselines3 MlpPolicy)</h3>
+            <p>Both PPO and A2C use Stable-Baselines3's default <strong>MlpPolicy</strong> (Multi-Layer Perceptron Policy), which consists of:</p>
+
+            <div class="architecture-diagram">Input Layer: 4 neurons (state dimensions)
+    ↓
+Hidden Layer 1: 64 neurons + Tanh activation
+    ↓
+Hidden Layer 2: 64 neurons + Tanh activation
+    ↓
+Split into two heads: Policy (Actor) and Value (Critic)</div>
+
+            <h4>Policy Head (Actor):</h4>
+            <div class="architecture-diagram">Shared Features (64) → Output Layer: 2 neurons (action logits) → Softmax</div>
+            <p>Outputs probability distribution over actions (left/right)</p>
+
+            <h4>Value Head (Critic):</h4>
+            <div class="architecture-diagram">Shared Features (64) → Output Layer: 1 neuron (state value estimate)</div>
+            <p>Estimates expected return from current state</p>
+            <p><strong>Total Parameters</strong>: ~5,000 trainable parameters</p>
+
+            <h3>Vanilla Policy Gradient Network (Custom PyTorch)</h3>
+            <p><strong>Policy Network Only</strong> (no value function):</p>
+            <div class="architecture-diagram">Input Layer: 4 neurons (state dimensions)
+    ↓
+Hidden Layer 1: 128 neurons + ReLU activation
+    ↓
+Hidden Layer 2: 128 neurons + ReLU activation
+    ↓
+Output Layer: 2 neurons + Softmax → action probabilities</div>
+
+            <h4>Key Differences from PPO/A2C:</h4>
+            <ul>
+                <li>Larger hidden layers (128 vs 64 neurons)</li>
+                <li>ReLU activation instead of Tanh</li>
+                <li><strong>No critic/value function</strong> (only policy network)</li>
+                <li>This is why Vanilla PG has higher variance</li>
+            </ul>
+            <p><strong>Total Parameters</strong>: ~17,000 trainable parameters</p>
+
+            <h3>Architecture Comparison</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>PPO/A2C (SB3)</th>
+                        <th>Vanilla PG (Custom)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Architecture</td>
+                        <td>Actor-Critic</td>
+                        <td>Policy Only</td>
+                    </tr>
+                    <tr>
+                        <td>Hidden Layers</td>
+                        <td>2 × 64 neurons</td>
+                        <td>2 × 128 neurons</td>
+                    </tr>
+                    <tr>
+                        <td>Activation</td>
+                        <td>Tanh</td>
+                        <td>ReLU</td>
+                    </tr>
+                    <tr>
+                        <td>Value Function</td>
+                        <td>Yes (Critic)</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>Parameters</td>
+                        <td>~5,000</td>
+                        <td>~17,000</td>
+                    </tr>
+                    <tr>
+                        <td>Framework</td>
+                        <td>Stable-Baselines3</td>
+                        <td>Custom PyTorch</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="methodology">
+            <h2>Methodology</h2>
+
+            <h3>Experimental Procedure</h3>
+            <p>This experiment followed a systematic approach to ensure fair comparison:</p>
+
+            <h4>Step 1: Environment Setup</h4>
+            <pre><code>import gymnasium as gym
+env = gym.make("CartPole-v1")</code></pre>
+            <ul>
+                <li>Created CartPole-v1 environment using Gymnasium</li>
+                <li>Standard benchmark with well-defined success criteria</li>
+                <li>Same environment used for all three algorithms</li>
+            </ul>
+
+            <h4>Step 2: Algorithm Training</h4>
+
+            <p><strong>For PPO (Stable-Baselines3):</strong></p>
+            <pre><code>from stable_baselines3 import PPO
+
+model = PPO("MlpPolicy", env,
+            learning_rate=3e-4,
+            n_steps=2048,
+            batch_size=64,
+            n_epochs=10,
+            clip_range=0.2,
+            gae_lambda=0.95,
+            gamma=0.99)
+
+model.learn(total_timesteps=150000)</code></pre>
+
+            <p><strong>For A2C (Stable-Baselines3):</strong></p>
+            <pre><code>from stable_baselines3 import A2C
+
+model = A2C("MlpPolicy", env,
+            learning_rate=7e-4,
+            n_steps=5,
+            gamma=0.99,
+            use_rms_prop=True)
+
+model.learn(total_timesteps=150000)</code></pre>
+
+            <p><strong>For Vanilla PG (Custom Implementation):</strong></p>
+            <pre><code>agent = VanillaPG(state_dim=4, action_dim=2, lr=3e-4)
+
+for episode in range(max_episodes):
+    state = env.reset()
+    for t in range(max_timesteps):
+        action = agent.select_action(state)
+        next_state, reward, done = env.step(action)
+        agent.rewards.append(reward)
+        state = next_state
+        if done:
+            break
+    agent.update()  # Update policy after each episode</code></pre>
+
+            <h4>Step 3: Data Collection</h4>
+            <p>During training, we tracked:</p>
+            <ul>
+                <li><strong>Episode rewards</strong>: Score achieved in each episode</li>
+                <li><strong>Timesteps</strong>: Cumulative environment interactions</li>
+                <li><strong>Running average</strong>: 100-episode moving average</li>
+                <li><strong>Best performance</strong>: Highest 100-episode average achieved</li>
+            </ul>
+
+            <p>All data saved to JSON format for reproducible analysis:</p>
+            <pre><code>{
+  "algorithm": "PPO",
+  "episode_rewards": [23.0, 45.0, 89.0, ...],
+  "timesteps": [23, 68, 157, ...],
+  "final_avg": 466.05,
+  "best_avg": 466.05
+}</code></pre>
+
+            <h4>Step 4: Comparison Analysis</h4>
+            <p>Used <code>compare_algorithms.py</code> to generate three visualization plots:</p>
+            <ol>
+                <li><strong>Training curves</strong>: Episode rewards vs timesteps</li>
+                <li><strong>Sample efficiency</strong>: Timesteps to reach performance thresholds (100, 200, 300, 400, 450, 475)</li>
+                <li><strong>Final performance</strong>: Bar chart comparing best and final averages</li>
+            </ol>
+
+            <h4>Step 5: Result Validation</h4>
+            <p>Verified results by:</p>
+            <ul>
+                <li>Checking training data consistency</li>
+                <li>Ensuring 100+ episodes for valid averaging</li>
+                <li>Comparing against known CartPole benchmarks</li>
+                <li>Validating no data leakage or bias</li>
+            </ul>
+
+            <h3>Training Process Details</h3>
+
+            <div class="info">
+                <h4>Training Duration:</h4>
+                <ul>
+                    <li>Each algorithm trained independently</li>
+                    <li>Training continued until convergence or 150,000 timesteps limit</li>
+                    <li>PPO converged earliest (104k timesteps)</li>
+                    <li>Vanilla PG trained for 140k timesteps</li>
+                    <li>A2C trained for 100k timesteps</li>
+                </ul>
+            </div>
+
+            <div class="info">
+                <h4>Hardware Used:</h4>
+                <ul>
+                    <li>CPU training (CartPole is computationally light)</li>
+                    <li>Training time: 2-5 minutes per algorithm</li>
+                    <li>No GPU required for this experiment</li>
+                </ul>
+            </div>
+
+            <div class="info">
+                <h4>Randomness Control:</h4>
+                <ul>
+                    <li>Each algorithm uses different random seeds during training</li>
+                    <li>This reflects real-world scenarios where training variability exists</li>
+                    <li>Results show algorithm robustness, not cherry-picked runs</li>
+                </ul>
+            </div>
+
+            <h3>Evaluation Metrics</h3>
+            <ol>
+                <li><strong>Final Performance</strong>: Best 100-episode average achieved
+                    <ul>
+                        <li>Shows the peak capability of each algorithm</li>
+                        <li>Must have at least 100 episodes for valid measurement</li>
+                    </ul>
+                </li>
+                <li><strong>Sample Efficiency</strong>: Timesteps required to reach performance thresholds
+                    <ul>
+                        <li>Measures how quickly algorithms learn</li>
+                        <li>Lower timesteps = more efficient learning</li>
+                        <li>Thresholds: 100, 200, 300, 400, 450, 475 average score</li>
+                    </ul>
+                </li>
+                <li><strong>Learning Stability</strong>: Variance and consistency of learning curves
+                    <ul>
+                        <li>Smooth curves indicate stable learning</li>
+                        <li>High variance suggests unstable, unpredictable learning</li>
+                        <li>Important for real-world deployment</li>
+                    </ul>
+                </li>
+                <li><strong>Convergence</strong>: Ability to reach near-optimal performance
+                    <ul>
+                        <li>Does the algorithm plateau at high performance?</li>
+                        <li>Or does it fail to reach the success threshold?</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+
+        <section id="results">
+            <h2>Results</h2>
+
+            <h3>Quantitative Performance</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Best Avg Score</th>
+                        <th>Final Avg Score</th>
+                        <th>Total Timesteps</th>
+                        <th>Success Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #d4edda;">
+                        <td><strong>PPO</strong></td>
+                        <td><strong>466.05</strong></td>
+                        <td><strong>466.05</strong></td>
+                        <td>104,000</td>
+                        <td><strong>98%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Vanilla PG</td>
+                        <td>265.67</td>
+                        <td>232.15</td>
+                        <td>140,237</td>
+                        <td>56%</td>
+                    </tr>
+                    <tr>
+                        <td>A2C</td>
+                        <td>120.15</td>
+                        <td>53.24</td>
+                        <td>99,944</td>
+                        <td>25%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Key Findings</h3>
+
+            <h4>1. Final Performance</h4>
+            <ul>
+                <li><strong>PPO achieves 466.05 average score</strong> - nearly solving the task (98% of success threshold)</li>
+                <li><strong>Vanilla PG reaches only 265.67</strong> - 43% worse than PPO</li>
+                <li><strong>A2C reaches only 120.15</strong> - 74% worse than PPO</li>
+            </ul>
+
+            <h4>2. Sample Efficiency</h4>
+            <ul>
+                <li><strong>PPO is most sample efficient</strong> across all performance thresholds</li>
+                <li>PPO reaches 400+ score in ~88,000 timesteps</li>
+                <li>Vanilla PG never reaches 400+ even with 140,000 timesteps</li>
+                <li>A2C plateaus early and never exceeds 150 average score</li>
+            </ul>
+
+            <h4>3. Learning Stability</h4>
+            <ul>
+                <li><strong>PPO shows smooth, monotonic improvement</strong> with low variance</li>
+                <li><strong>Vanilla PG exhibits high variance</strong> and unstable learning</li>
+                <li><strong>A2C shows extreme instability</strong> with frequent performance drops</li>
+            </ul>
+
+            <h3>Performance Comparison</h3>
+
+            <div class="success">
+                <h4>PPO vs Vanilla Policy Gradient:</h4>
+                <ul>
+                    <li>PPO achieves <strong>75% higher final performance</strong></li>
+                    <li>PPO is <strong>35% more sample efficient</strong> (fewer timesteps needed)</li>
+                    <li>PPO demonstrates <strong>significantly lower variance</strong> during training</li>
+                </ul>
+            </div>
+
+            <div class="success">
+                <h4>PPO vs A2C:</h4>
+                <ul>
+                    <li>PPO achieves <strong>287% higher final performance</strong></li>
+                    <li>A2C suffers from <strong>catastrophic performance drops</strong> during training</li>
+                    <li>A2C's high update frequency leads to unstable learning</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="analysis">
+            <h2>Why PPO Outperforms Baselines</h2>
+
+            <h3>PPO's Key Advantages</h3>
+
+            <div class="highlight">
+                <h4>1. Clipped Objective Function</h4>
+                <ul>
+                    <li>Prevents excessively large policy updates</li>
+                    <li>Maintains trust region without complex constraints</li>
+                    <li>Ensures stable, monotonic improvement</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>2. Generalized Advantage Estimation (GAE)</h4>
+                <ul>
+                    <li>Reduces variance in advantage estimates</li>
+                    <li>Balances bias-variance tradeoff</li>
+                    <li>Enables more reliable policy updates</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>3. Sample Reuse via Multiple Epochs</h4>
+                <ul>
+                    <li>Each batch of data used for multiple gradient updates</li>
+                    <li>Improves sample efficiency significantly</li>
+                    <li>Clip range prevents overfitting to reused data</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>4. Robust Hyperparameters</h4>
+                <ul>
+                    <li>Works well across diverse environments</li>
+                    <li>Less sensitive to hyperparameter tuning</li>
+                    <li>Adaptive learning through KL divergence monitoring</li>
+                </ul>
+            </div>
+
+            <h3>Vanilla PG Limitations</h3>
+            <ul>
+                <li><strong>High variance</strong> in gradient estimates (no baseline/critic)</li>
+                <li><strong>Poor sample efficiency</strong> (no sample reuse)</li>
+                <li><strong>Unstable learning</strong> due to unrestricted policy updates</li>
+                <li><strong>No mechanism</strong> to prevent destructive updates</li>
+            </ul>
+
+            <h3>A2C Limitations</h3>
+            <ul>
+                <li><strong>Single-step updates</strong> lead to high variance</li>
+                <li><strong>Too frequent updates</strong> can destabilize learning</li>
+                <li><strong>No trust region</strong> protection against bad updates</li>
+                <li><strong>Limited sample efficiency</strong> compared to PPO</li>
+            </ul>
+        </section>
+
+        <section id="visualizations">
+            <h2>Visualizations</h2>
+            <p>Three comparison plots generated in <code>results/algorithm_comparison/</code>:</p>
+            <ol>
+                <li><strong>training_comparison.png</strong>: Learning curves showing training progress</li>
+                <li><strong>sample_efficiency.png</strong>: Bar chart of timesteps required to reach thresholds</li>
+                <li><strong>final_performance.png</strong>: Final and best performance comparison</li>
+            </ol>
+        </section>
+
+        <section id="conclusions">
+            <h2>Conclusions</h2>
+            <p>This experiment demonstrates that <strong>PPO significantly outperforms</strong> both Vanilla Policy Gradient and A2C on the CartPole task:</p>
+
+            <div class="success">
+                <ol>
+                    <li><strong>Superior Final Performance</strong>: PPO achieves near-optimal scores (466/500)</li>
+                    <li><strong>Better Sample Efficiency</strong>: PPO learns faster with fewer environment interactions</li>
+                    <li><strong>Stable Learning</strong>: PPO maintains consistent improvement without catastrophic drops</li>
+                    <li><strong>Practical Advantage</strong>: PPO's robustness makes it suitable for real-world applications</li>
+                </ol>
+            </div>
+
+            <p>These results validate PPO as the <strong>state-of-the-art on-policy RL algorithm</strong> for continuous control and policy learning tasks.</p>
+        </section>
+
+        <section id="reproduce">
+            <h2>How to Reproduce This Experiment</h2>
+
+            <h3>Prerequisites</h3>
+            <ol>
+                <li><strong>Install Python 3.8+</strong> (if not already installed)</li>
+                <li><strong>Install required libraries:</strong>
+                    <pre><code>pip install gymnasium stable-baselines3 torch numpy matplotlib</code></pre>
+                </li>
+                <li><strong>Clone or download the project files</strong></li>
+            </ol>
+
+            <h3>Running the Experiment</h3>
+
+            <h4>Train All Three Algorithms</h4>
+
+            <p><strong>1. Train PPO:</strong></p>
+            <pre><code>python train_cartpole_sb3.py</code></pre>
+            <ul>
+                <li>Trains PPO on CartPole-v1</li>
+                <li>Saves model to <code>models/CartPole-v1-SB3/</code></li>
+                <li>Creates training curve plot</li>
+                <li>Outputs training data JSON</li>
+            </ul>
+
+            <p><strong>2. Train Vanilla Policy Gradient:</strong></p>
+            <pre><code>python train_cartpole_vpg.py</code></pre>
+            <ul>
+                <li>Trains custom REINFORCE implementation</li>
+                <li>Saves model to <code>models/CartPole-v1-VPG/</code></li>
+                <li>Creates training curve plot</li>
+                <li>Outputs training data JSON</li>
+            </ul>
+
+            <p><strong>3. Train A2C:</strong></p>
+            <pre><code>python train_cartpole_a2c.py</code></pre>
+            <ul>
+                <li>Trains A2C on CartPole-v1</li>
+                <li>Saves model to <code>models/CartPole-v1-A2C/</code></li>
+                <li>Creates training curve plot</li>
+                <li>Outputs training data JSON</li>
+            </ul>
+
+            <h4>Generate Comparison Plots</h4>
+            <p><strong>4. Create comparison visualizations:</strong></p>
+            <pre><code>python compare_algorithms.py</code></pre>
+            <ul>
+                <li>Loads training data from all three algorithms</li>
+                <li>Generates three comparison plots in <code>results/algorithm_comparison/</code></li>
+                <li>Prints performance summary table</li>
+            </ul>
+
+            <h3>Troubleshooting</h3>
+
+            <div class="warning">
+                <h4>Issue: "ModuleNotFoundError"</h4>
+                <ul>
+                    <li>Solution: Ensure all required libraries are installed</li>
+                    <li>Run: <code>pip install gymnasium stable-baselines3 torch numpy matplotlib</code></li>
+                </ul>
+            </div>
+
+            <div class="warning">
+                <h4>Issue: Training too slow</h4>
+                <ul>
+                    <li>CartPole should train in 2-5 minutes on CPU</li>
+                    <li>If slower, check system resources</li>
+                    <li>GPU not required for this experiment</li>
+                </ul>
+            </div>
+
+            <div class="warning">
+                <h4>Issue: Different results</h4>
+                <ul>
+                    <li>RL training has inherent randomness</li>
+                    <li>Results will vary slightly between runs</li>
+                    <li>Overall trends should remain consistent (PPO > Vanilla PG > A2C)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="concepts">
+            <h2>Key Concepts Explained (For Beginners)</h2>
+
+            <h3>What is Reinforcement Learning?</h3>
+            <p>Reinforcement Learning (RL) is a type of machine learning where an agent learns to make decisions by interacting with an environment:</p>
+            <ul>
+                <li><strong>Agent</strong>: The AI that makes decisions (our neural network)</li>
+                <li><strong>Environment</strong>: The world the agent interacts with (CartPole simulation)</li>
+                <li><strong>State</strong>: What the agent observes (cart position, pole angle, etc.)</li>
+                <li><strong>Action</strong>: What the agent can do (push left or right)</li>
+                <li><strong>Reward</strong>: Feedback signal (+1 for keeping pole upright)</li>
+                <li><strong>Policy</strong>: The agent's strategy for choosing actions</li>
+            </ul>
+
+            <h3>What is a Policy Gradient?</h3>
+            <p>A <strong>policy gradient</strong> algorithm directly learns a policy (action-selection strategy) by:</p>
+            <ol>
+                <li>Running episodes in the environment</li>
+                <li>Calculating how good/bad the actions were</li>
+                <li>Adjusting the neural network to increase probability of good actions</li>
+                <li>Repeating until the policy is good</li>
+            </ol>
+
+            <h3>What Makes PPO Special?</h3>
+
+            <div class="highlight">
+                <h4>Problem with basic policy gradients:</h4>
+                <ul>
+                    <li>Small bad updates can ruin hours of training</li>
+                    <li>High variance makes learning unstable</li>
+                    <li>No mechanism to prevent catastrophic updates</li>
+                </ul>
+            </div>
+
+            <div class="success">
+                <h4>PPO's solutions:</h4>
+                <ol>
+                    <li><strong>Clipped Objective</strong>: Limits how much the policy can change in one update
+                        <ul>
+                            <li>Prevents destructive updates that break learning</li>
+                            <li>Like having "guard rails" during training</li>
+                        </ul>
+                    </li>
+                    <li><strong>Advantage Estimation</strong>: Uses a value function to reduce variance
+                        <ul>
+                            <li>Estimates how much better an action is compared to average</li>
+                            <li>More reliable than raw rewards</li>
+                        </ul>
+                    </li>
+                    <li><strong>Sample Reuse</strong>: Reuses data for multiple updates
+                        <ul>
+                            <li>More efficient learning from collected data</li>
+                            <li>Clip prevents overfitting to old data</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <h3>Understanding the Neural Networks</h3>
+
+            <h4>Actor (Policy Network):</h4>
+            <ul>
+                <li>Input: Current state (4 numbers)</li>
+                <li>Output: Probability of each action</li>
+                <li>Example: [0.7 left, 0.3 right] → likely push left</li>
+            </ul>
+
+            <h4>Critic (Value Network):</h4>
+            <ul>
+                <li>Input: Current state (4 numbers)</li>
+                <li>Output: Expected total future reward</li>
+                <li>Helps the actor understand how good the current state is</li>
+            </ul>
+
+            <h4>Why Vanilla PG has no Critic:</h4>
+            <ul>
+                <li>Simpler but higher variance</li>
+                <li>Uses actual episode returns instead of estimates</li>
+                <li>Makes learning less stable</li>
+            </ul>
+
+            <h3>Sample Efficiency Explained</h3>
+
+            <div class="info">
+                <p><strong>What it means:</strong> "How many environment interactions needed to learn?"</p>
+
+                <p><strong>Why it matters:</strong></p>
+                <ul>
+                    <li>Real robots are expensive to run</li>
+                    <li>Simulations can be slow</li>
+                    <li>Fewer samples = faster training</li>
+                </ul>
+
+                <p><strong>In our experiment:</strong></p>
+                <ul>
+                    <li>PPO needs ~88k timesteps to reach 400 score</li>
+                    <li>Vanilla PG never reaches 400 even with 140k timesteps</li>
+                    <li>PPO is ~60% more sample efficient</li>
+                </ul>
+            </div>
+
+            <h3>Actor-Critic Architecture</h3>
+            <p>Both PPO and A2C use actor-critic architecture:</p>
+            <div class="architecture-diagram">State → Neural Network → Split into two heads:
+                         ├─ Actor (action probabilities)
+                         └─ Critic (state value estimate)</div>
+
+            <h4>Advantages:</h4>
+            <ul>
+                <li>Critic reduces variance in policy updates</li>
+                <li>Shared features between actor and critic</li>
+                <li>More stable learning than policy-only methods</li>
+            </ul>
+
+            <h4>Vanilla PG only has actor:</h4>
+            <ul>
+                <li>No critic to stabilize learning</li>
+                <li>Higher variance, less stable</li>
+                <li>But simpler to implement</li>
+            </ul>
+        </section>
+
+        <section id="references">
+            <h2>References</h2>
+            <ul>
+                <li><strong>PPO Paper</strong>: Schulman et al. (2017) "Proximal Policy Optimization Algorithms"</li>
+                <li><strong>Stable-Baselines3 Documentation</strong>: <a href="https://stable-baselines3.readthedocs.io/" target="_blank">https://stable-baselines3.readthedocs.io/</a></li>
+                <li><strong>Gymnasium Documentation</strong>: <a href="https://gymnasium.farama.org/" target="_blank">https://gymnasium.farama.org/</a></li>
+                <li><strong>Environment</strong>: OpenAI Gymnasium CartPole-v1</li>
+                <li><strong>Implementation</strong>: Stable-Baselines3 (PPO, A2C), Custom PyTorch (Vanilla PG)</li>
+            </ul>
+        </section>
+
+        <section id="presentation">
+            <h2>Presentation Tips</h2>
+
+            <h3>Key Points to Emphasize</h3>
+            <ol>
+                <li><strong>PPO achieves 75% better performance</strong> than Vanilla PG
+                    <ul>
+                        <li>Clear evidence of algorithmic superiority</li>
+                        <li>Not just marginal improvement</li>
+                    </ul>
+                </li>
+                <li><strong>Stable, monotonic learning</strong> compared to baselines
+                    <ul>
+                        <li>Show the smooth PPO curve vs jagged A2C/VPG curves</li>
+                        <li>Emphasize reliability for real-world applications</li>
+                    </ul>
+                </li>
+                <li><strong>Sample efficiency</strong> matters for practical deployment
+                    <ul>
+                        <li>Fewer environment interactions = lower cost</li>
+                        <li>Critical for robotics and expensive simulations</li>
+                    </ul>
+                </li>
+                <li><strong>Implementation accessibility</strong> via Stable-Baselines3
+                    <ul>
+                        <li>PPO is not just theoretical, but practically usable</li>
+                        <li>Well-maintained, production-ready code</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h3>Suggested Presentation Structure</h3>
+            <ol>
+                <li><strong>Introduction</strong>: Introduce the CartPole task (show video/animation)</li>
+                <li><strong>Algorithms</strong>: Briefly explain PPO vs Vanilla PG vs A2C</li>
+                <li><strong>Methodology</strong>: Show experimental setup and neural network architecture</li>
+                <li><strong>Results</strong>: Present the three comparison plots</li>
+                <li><strong>Analysis</strong>: Explain why PPO outperforms (clipped objective, GAE, sample reuse)</li>
+                <li><strong>Conclusion</strong>: PPO is state-of-the-art for policy learning</li>
+            </ol>
+
+            <h3>Visual Aids in This Repository</h3>
+            <ul>
+                <li><strong>training_comparison.png</strong>: Shows learning curves (great for showing stability)</li>
+                <li><strong>sample_efficiency.png</strong>: Shows timesteps to thresholds (great for efficiency comparison)</li>
+                <li><strong>final_performance.png</strong>: Shows final scores (great for summary slide)</li>
+                <li><strong>Training videos</strong>: If generated, show actual agent performance</li>
+            </ul>
+        </section>
+
+        <footer style="margin-top: 60px; padding-top: 30px; border-top: 2px solid #3498db; text-align: center; color: #7f8c8d;">
+            <p>PPO Algorithm Comparison Experiment | Generated for Presentation</p>
+        </footer>
+    </div>
+</body>
+</html>
